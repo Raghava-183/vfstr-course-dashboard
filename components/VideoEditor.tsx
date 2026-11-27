@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { useFormState, useFormStatus } from "react-dom";
+import { useState, useActionState } from "react";
+import { useFormStatus } from "react-dom";
 import type { Video } from "@/lib/types";
 import { toEmbed } from "@/lib/video";
 import { saveVideoAction, deleteVideoAction, type SaveState } from "@/app/actions/admin";
@@ -9,7 +9,7 @@ import { saveVideoAction, deleteVideoAction, type SaveState } from "@/app/action
 const initial: SaveState = {};
 
 export default function VideoEditor({ video, unitNumber }: { video: Video; unitNumber: number }) {
-  const [state, action] = useFormState(saveVideoAction, initial);
+  const [state, action] = useActionState(saveVideoAction, initial);
   const [url, setUrl] = useState(video.url ?? "");
   const [topics, setTopics] = useState(
     video.topics.length ? video.topics.map((t) => ({ label: t.label, tool: t.tool })) : [{ label: "", tool: "" }]

@@ -9,12 +9,17 @@ import type { Activity } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
-export default async function UnitPage({ params }: { params: { slug: string; number: string } }) {
-  const number = Number(params.number);
-  const path = `/subject/${params.slug}/unit/${params.number}`;
+export default async function UnitPage({
+  params,
+}: {
+  params: Promise<{ slug: string; number: string }>;
+}) {
+  const { slug, number: numberParam } = await params;
+  const number = Number(numberParam);
+  const path = `/subject/${slug}/unit/${numberParam}`;
   const user = await requireUser(path);
 
-  const subject = await getSubject(params.slug);
+  const subject = await getSubject(slug);
   if (!subject || !Number.isFinite(number)) notFound();
 
   const units = await getUnits(subject.id, user.id);

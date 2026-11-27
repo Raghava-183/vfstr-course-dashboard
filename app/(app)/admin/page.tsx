@@ -7,11 +7,16 @@ import { addVideoAction, deleteStudentAction } from "@/app/actions/admin";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminPage({ searchParams }: { searchParams: { subject?: string } }) {
+export default async function AdminPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ subject?: string }>;
+}) {
   await requireAdmin();
 
+  const { subject: subjectParam } = await searchParams;
   const subjects = await getSubjects();
-  const slug = searchParams.subject ?? subjects[0]?.slug;
+  const slug = subjectParam ?? subjects[0]?.slug;
   const subject = slug ? await getSubject(slug) : null;
 
   if (!subject) {

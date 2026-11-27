@@ -1,45 +1,49 @@
 /**
- * One query interface over two drivers.
+ * One small query layer over node-postgres.
  *
- *  - On Vercel (Vercel Postgres / Neon) it uses @vercel/postgres, which is
- *    built for serverless and will not exhaust connections.
- *  - Against any other Postgres (a local server, Supabase, Railway) it falls
- *    back to node-postgres, so the project runs anywhere.
+ * Works with Vercel Postgres / Neon, Supabase, Railway or a local server.
+ * Reads whichever connection variable your provider set, so you do not have to
+ * rename anything after creating the database.
  *
- * Both paths accept the same tagged-template syntax:   sql`SELECT ... ${value}`
+ * Usage:  sql`SELECT * FROM users WHERE id = ${id}`
  */
 import "server-only";
+import { Pool } from "pg";
 
 type Result<T = any> = { rows: T[] };
 
-const url = process.env.POSTGRES_URL ?? "";
-const useVercelDriver =
-  /neon\.tech|vercel-storage\.com|pooler\.supabase\.com/i.test(url) || Boolean(process.env.VERCEL);
+function connectionString() {
+  return (
+    process.env.POSTGRES_URL ??
+    process.env.DATABASE_URL ??
+    process.env.POSTGRES_PRISMA_URL ??
+    process.env.POSTGRES_URL_NON_POOLING ??
+    ""
+  );
+}
 
-let vercelPool: any;
-let pgPool: any;
+let pool: Pool | undefined;
 
-async function exec<T = any>(text: string, params: any[]): Promise<Result<T>> {
-  if (!url) throw new Error("POSTGRES_URL is not set");
-
-  if (useVercelDriver) {
-    if (!vercelPool) {
-      const { createPool } = await import("@vercel/postgres");
-      vercelPool = createPool({ connectionString: url });
-    }
-    return vercelPool.query(text, params);
+function getPool() {
+  if (pool) return pool;
+  const url = connectionString();
+  if (!url) {
+    throw new Error(
+      "No database connection string found. Set POSTGRES_URL (or DATABASE_URL) in your environment."
+    );
   }
-
-  if (!pgPool) {
-    const pg = await import("pg");
-    const Pool = (pg as any).default?.Pool ?? (pg as any).Pool;
-    pgPool = new Pool({
-      connectionString: url,
-      ssl: /sslmode=require/i.test(url) ? { rejectUnauthorized: false } : undefined,
-      max: 5,
-    });
-  }
-  return pgPool.query(text, params);
+  // Hosted providers need TLS; a local server normally does not.
+  const local = /@(localhost|127\.0\.0\.1|\[::1\])[:/]/i.test(url);
+  pool = new Pool({
+    connectionString: url,
+    ssl: local ? undefined : { rejectUnauthorized: false },
+    max: 5,
+    idleTimeoutMillis: 10_000,
+    connectionTimeoutMillis: 10_000,
+  });
+  // A dropped idle connection must not take the process down.
+  pool.on("error", () => {});
+  return pool;
 }
 
 function build(strings: TemplateStringsArray, values: any[]) {
@@ -51,10 +55,14 @@ function build(strings: TemplateStringsArray, values: any[]) {
   return text;
 }
 
+function run<T>(text: string, params: any[]): Promise<Result<T>> {
+  return getPool().query(text, params) as unknown as Promise<Result<T>>;
+}
+
 export const sql = Object.assign(
   <T = any>(strings: TemplateStringsArray, ...values: any[]): Promise<Result<T>> =>
-    exec<T>(build(strings, values), values),
+    run<T>(build(strings, values), values),
   {
-    query: <T = any>(text: string, params: any[] = []): Promise<Result<T>> => exec<T>(text, params),
+    query: <T = any>(text: string, params: any[] = []): Promise<Result<T>> => run<T>(text, params),
   }
 );

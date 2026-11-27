@@ -7,9 +7,10 @@ import Reveal from "@/components/Reveal";
 
 export const dynamic = "force-dynamic";
 
-export default async function SubjectPage({ params }: { params: { slug: string } }) {
-  const user = await requireUser(`/subject/${params.slug}`);
-  const subject = await getSubject(params.slug);
+export default async function SubjectPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const user = await requireUser(`/subject/${slug}`);
+  const subject = await getSubject(slug);
   if (!subject) notFound();
 
   const units = await getUnits(subject.id, user.id);

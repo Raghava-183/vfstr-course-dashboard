@@ -11,11 +11,18 @@ import { SUBJECT, UNITS, METHODOLOGY } from "./seed-data.mjs";
 
 // This script runs once from your machine, so a plain client is fine - it talks
 // to Vercel Postgres, Neon, Supabase or a local server equally well.
+const CONNECTION =
+  process.env.POSTGRES_URL ||
+  process.env.DATABASE_URL ||
+  process.env.POSTGRES_PRISMA_URL ||
+  process.env.POSTGRES_URL_NON_POOLING ||
+  "";
+
+const isLocal = /@(localhost|127\.0\.0\.1|\[::1\])[:/]/i.test(CONNECTION);
+
 const client = new pg.Client({
-  connectionString: process.env.POSTGRES_URL,
-  ssl: /sslmode=require|neon\.tech|vercel-storage\.com/i.test(process.env.POSTGRES_URL ?? "")
-    ? { rejectUnauthorized: false }
-    : undefined,
+  connectionString: CONNECTION,
+  ssl: isLocal ? undefined : { rejectUnauthorized: false },
 });
 
 /** Tagged template that parameterises every interpolated value. */
@@ -164,8 +171,14 @@ async function seedSyllabus() {
 }
 
 async function main() {
-  if (!process.env.POSTGRES_URL) {
-    console.error("POSTGRES_URL is not set. Run `vercel env pull .env.local` first.");
+  if (!CONNECTION) {
+    console.error(
+      "No database connection string found.\n" +
+        "Create the Postgres store in Vercel, then run:\n" +
+        "  npx vercel link\n" +
+        "  npx vercel env pull .env.local\n" +
+        "Expected POSTGRES_URL or DATABASE_URL in .env.local"
+    );
     process.exit(1);
   }
   console.log("Setting up database...");

@@ -19,7 +19,7 @@ export async function createSession(user: SessionUser) {
     .setExpirationTime(`${MAX_AGE}s`)
     .sign(secretKey());
 
-  cookies().set(COOKIE, token, {
+  (await cookies()).set(COOKIE, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
@@ -29,7 +29,7 @@ export async function createSession(user: SessionUser) {
 }
 
 export async function getSession(): Promise<SessionUser | null> {
-  const token = cookies().get(COOKIE)?.value;
+  const token = (await cookies()).get(COOKIE)?.value;
   if (!token) return null;
   try {
     const { payload } = await jwtVerify(token, secretKey());
@@ -44,6 +44,6 @@ export async function getSession(): Promise<SessionUser | null> {
   }
 }
 
-export function destroySession() {
-  cookies().delete(COOKIE);
+export async function destroySession() {
+  (await cookies()).delete(COOKIE);
 }

@@ -7,7 +7,7 @@ Faculty administrators paste a demonstration video link for each unit and edit t
 topics discussed in that recording. Students sign in, watch the video, read the topics, copy the
 sample classroom prompts and see their assignment.
 
-Built with Next.js 14 (App Router) and Postgres. Designed to deploy on Vercel.
+Built with Next.js 16 (App Router), React 19 and Postgres. Designed to deploy on Vercel.
 
 ---
 
@@ -58,7 +58,7 @@ automatically.
 
 | Name | Value |
 | --- | --- |
-| `AUTH_SECRET` | a long random string — generate with `openssl rand -base64 32` |
+| `AUTH_SECRET` | a long random string — generate with `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"` |
 | `ADMIN_USERNAME` | `213` |
 | `ADMIN_PASSWORD` | `Vfstr@123` |
 
@@ -91,8 +91,9 @@ npm run db:setup
 npm run dev                    # http://localhost:3000
 ```
 
-Any Postgres works locally — Vercel Postgres, Neon, Supabase, Docker or a local server. The app
-picks the right driver automatically (`lib/sql.ts`).
+Any Postgres works — Vercel Postgres, Neon, Supabase, Railway, Docker or a local server. The app
+reads `POSTGRES_URL`, or `DATABASE_URL` if that is what your provider set, and enables TLS
+automatically for anything that is not localhost (`lib/sql.ts`).
 
 ---
 
@@ -165,11 +166,29 @@ components/
   VideoEditor.tsx                   admin link + topic editor
   TiltCard.tsx, Reveal.tsx          3D tilt and scroll-reveal
 lib/
-  sql.ts                            one query interface, two drivers
+  sql.ts                            pooled Postgres connection + query helper
   db.ts                             every query
   auth.ts, guards.ts                sessions and route protection
   video.ts                          turns a share link into an embed
 scripts/
   setup-db.mjs                      schema + seed
   seed-data.mjs                     the Agentic Tools syllabus
+```
+
+---
+
+## Keeping dependencies healthy
+
+Check for security advisories every few months:
+
+```bash
+npm audit
+```
+
+As of the last update this project reports **0 vulnerabilities** on Next.js 16.4.6 and React 19.3.1.
+If `npm audit` later flags Next.js, upgrade within the same major version first:
+
+```bash
+npm install next@16
+npm run build      # confirm it still builds before pushing
 ```

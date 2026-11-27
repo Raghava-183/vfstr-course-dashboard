@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useFormState, useFormStatus } from "react-dom";
+import { useActionState } from "react";
+import { useFormStatus } from "react-dom";
 import { loginAction, type AuthState } from "@/app/actions/auth";
 
 const initial: AuthState = {};
 
 export default function LoginForm({ next }: { next: string }) {
-  const [state, action] = useFormState(loginAction, initial);
+  const [state, action] = useActionState(loginAction, initial);
 
   return (
     <div className="auth-card">
