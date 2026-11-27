@@ -163,17 +163,17 @@ export default function ChatWidget() {
       <button
         className={`chat-fab ${open ? "is-open" : ""}`}
         onClick={() => setOpen((o) => !o)}
-        aria-label={open ? "Close course assistant" : "Open course assistant"}
+        aria-label={open ? "Close Vidya" : "Open Vidya"}
       >
         {open ? <CloseIcon /> : <SparkIcon />}
-        {!open && <span className="chat-fab-label">Ask AI</span>}
+        {!open && <span className="chat-fab-label">Ask Vidya</span>}
       </button>
 
-      <div className={`chat-panel ${open ? "is-open" : ""}`} role="dialog" aria-label="Course assistant">
+      <div className={`chat-panel ${open ? "is-open" : ""}`} role="dialog" aria-label="Vidya, the course assistant">
         <header className="chat-head">
           <div>
-            <strong>Course Assistant</strong>
-            <span>Answers from the Agentic Tools syllabus</span>
+            <strong>Vidya</strong>
+            <span>Your Agentic Tools study partner</span>
           </div>
           <div className="chat-head-actions">
             <button
@@ -201,8 +201,8 @@ export default function ChatWidget() {
                 <SparkIcon />
               </div>
               <p>
-                Ask me about the units, tools, activities, sample prompts or your assignments. I only
-                answer from this subject&apos;s syllabus.
+                Hi, I&apos;m Vidya. Ask me about the units, tools, activities, sample prompts or your
+                assignments — I answer from this subject&apos;s syllabus.
               </p>
               <div className="chat-suggest">
                 {SUGGESTIONS.map((s) => (
