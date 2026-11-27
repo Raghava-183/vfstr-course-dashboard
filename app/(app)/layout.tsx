@@ -1,4 +1,5 @@
 import Navbar from "@/components/Navbar";
+import ChatWidget from "@/components/ChatWidget";
 import { requireUser } from "@/lib/guards";
 import { getSubjects } from "@/lib/db";
 
@@ -16,6 +17,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <>
       <Navbar user={user} subjects={subjects} />
       {children}
+      <ChatWidget />
     </>
   );
 }

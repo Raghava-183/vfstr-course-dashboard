@@ -20,6 +20,7 @@ Built with Next.js 16 (App Router), React 19 and Postgres. Designed to deploy on
 | `/subject/agentic-tools` | The five units as 3D cards, plus the five-step teaching methodology |
 | `/subject/agentic-tools/unit/[n]` | Video player, **primary topics discussed**, activities, sample prompts, tool comparison, additional-tools matrix, assignment |
 | `/admin` | Paste video links, edit topics, add or delete videos per unit, view registered students |
+| Course Assistant | Floating "Ask AI" button on every signed-in page — answers from this syllabus only, with voice input and read-aloud |
 
 The whole Agentic Tools syllabus from the faculty guide is pre-seeded: 5 units, 10 primary tools,
 17 additional tools, every activity, every sample prompt, both comparison tables per unit and all
@@ -158,15 +159,18 @@ app/
   (app)/subject/[slug]              units grid + teaching methodology
   (app)/subject/[slug]/unit/[n]     video, topics, activities, prompts, assignment
   (app)/admin                       video links, topics, students
+  api/chat                          streams answers from Gemini
   actions/                          server actions (auth, admin, progress)
   globals.css                       design tokens, chevron header, 3D motion
 components/
+  ChatWidget.tsx                    floating assistant, voice input, read-aloud
   ChevronHeader.tsx                 the department header, drawn in CSS + SVG
   UnitVideos.tsx                    player, video tabs, topic list
   VideoEditor.tsx                   admin link + topic editor
   TiltCard.tsx, Reveal.tsx          3D tilt and scroll-reveal
 lib/
   sql.ts                            pooled Postgres connection + query helper
+  chat-context.ts                   builds the syllabus digest + assistant rules
   db.ts                             every query
   auth.ts, guards.ts                sessions and route protection
   video.ts                          turns a share link into an embed
@@ -174,6 +178,56 @@ scripts/
   setup-db.mjs                      schema + seed
   seed-data.mjs                     the Agentic Tools syllabus
 ```
+
+---
+
+## The course assistant (AI chatbot)
+
+A floating **Ask AI** button appears on every page once a student signs in. It answers only from
+the syllabus stored in your database — units, tools, learning objectives, topics, activities,
+sample prompts and assignments. If a question falls outside the course, it says so rather than
+inventing an answer, and it will explain an assignment without writing it for the student.
+
+It also knows which unit the student is reading, so "what tools are used here?" resolves correctly.
+
+### Turning it on
+
+1. Get a free key at <https://aistudio.google.com/apikey> (sign in with a Google account; no card
+   required for the free tier).
+2. In Vercel: **Settings → Environment Variables** → add `GEMINI_API_KEY` with that value, ticked
+   for Production, Preview and Development.
+3. Redeploy.
+
+Until the key is added, the chat button still appears but reports that the assistant is not
+configured. Nothing else in the site is affected.
+
+### Voice
+
+Both directions use the browser's own speech engine, so there is no extra key, cost or quota:
+
+- **Microphone button** — the student speaks and the words appear in the input box.
+- **Speaker button** in the chat header — reads each answer aloud; off by default.
+
+Voice input needs Chrome, Edge or Safari. The microphone button hides itself on browsers that
+don't support it (Firefox), and typing still works everywhere.
+
+### Costs and limits
+
+Gemini's free tier covers ordinary classroom use, but it has a **daily request cap**. If a large
+cohort uses the assistant heavily on the same day, replies will start failing with a quota message
+until the cap resets. If that happens, enable billing on the Google AI Studio project — usage at
+this scale costs very little — or switch `GEMINI_MODEL` to `gemini-2.5-flash-lite`, which is
+cheaper and faster.
+
+Each student is capped at 30 questions per 10 minutes, so one open tab cannot drain the quota.
+
+### Changing what it will answer
+
+The rules live in `systemPrompt()` in `lib/chat-context.ts`. Edit the numbered list there to widen
+or narrow its scope — for example, to let it answer general questions about ChatGPT or Canva
+beyond what the syllabus says.
+
+Conversations are not stored anywhere. Closing the panel or refreshing clears the thread.
 
 ---
 
