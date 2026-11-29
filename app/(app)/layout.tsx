@@ -7,9 +7,14 @@ export const dynamic = "force-dynamic";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
-  let subjects: { slug: string; name: string }[] = [];
+  let subjects: { slug: string; name: string; handbookUrl: string | null; handbookLabel: string }[] = [];
   try {
-    subjects = (await getSubjects()).map((s) => ({ slug: s.slug, name: s.name }));
+    subjects = (await getSubjects()).map((s) => ({
+      slug: s.slug,
+      name: s.name,
+      handbookUrl: s.handbookUrl,
+      handbookLabel: s.handbookLabel,
+    }));
   } catch {
     subjects = [];
   }
@@ -17,7 +22,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <>
       <Navbar user={user} subjects={subjects} />
       {children}
-      <ChatWidget />
+      <ChatWidget subjects={subjects} />
     </>
   );
 }

@@ -62,4 +62,6 @@ export type Subject = {
   tagline: string;
   accent: string;
   methodology: MethodologyStep[];
+  handbookUrl: string | null;
+  handbookLabel: string;
 };

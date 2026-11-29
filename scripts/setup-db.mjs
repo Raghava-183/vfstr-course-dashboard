@@ -96,6 +96,10 @@ async function schema() {
     PRIMARY KEY (user_id, video_id)
   )`;
 
+  // Added after the first release - safe on existing databases.
+  await sql`ALTER TABLE subjects ADD COLUMN IF NOT EXISTS handbook_url TEXT`;
+  await sql`ALTER TABLE subjects ADD COLUMN IF NOT EXISTS handbook_label TEXT NOT NULL DEFAULT 'Student Handbook'`;
+
   await sql`CREATE INDEX IF NOT EXISTS idx_units_subject ON units(subject_id)`;
   await sql`CREATE INDEX IF NOT EXISTS idx_videos_unit ON videos(unit_id)`;
   await sql`CREATE INDEX IF NOT EXISTS idx_topics_video ON topics(video_id)`;

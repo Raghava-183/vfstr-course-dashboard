@@ -20,7 +20,8 @@ Built with Next.js 16 (App Router), React 19 and Postgres. Designed to deploy on
 | `/subject/agentic-tools` | The five units as 3D cards, plus the five-step teaching methodology |
 | `/subject/agentic-tools/unit/[n]` | Video player, **primary topics discussed**, activities, sample prompts, tool comparison, additional-tools matrix, assignment |
 | `/admin` | Paste video links, edit topics, add or delete videos per unit, view registered students |
-| Course Assistant | Floating "Ask AI" button on every signed-in page — answers from this syllabus only, with voice input and read-aloud |
+| Ask Vidya | Floating assistant on every signed-in page — answers from this syllabus only, with voice input and read-aloud |
+| Student Handbook | Highlighted button above the assistant, linking to a handbook you set in the admin panel |
 
 The whole Agentic Tools syllabus from the faculty guide is pre-seeded: 5 units, 10 primary tools,
 17 additional tools, every activity, every sample prompt, both comparison tables per unit and all
@@ -163,7 +164,8 @@ app/
   actions/                          server actions (auth, admin, progress)
   globals.css                       design tokens, chevron header, 3D motion
 components/
-  ChatWidget.tsx                    floating assistant, voice input, read-aloud
+  ChatWidget.tsx                    floating dock: handbook button + assistant
+  HandbookEditor.tsx                admin field for the handbook link
   ChevronHeader.tsx                 the department header, drawn in CSS + SVG
   UnitVideos.tsx                    player, video tabs, topic list
   VideoEditor.tsx                   admin link + topic editor
@@ -178,6 +180,23 @@ scripts/
   setup-db.mjs                      schema + seed
   seed-data.mjs                     the Agentic Tools syllabus
 ```
+
+---
+
+## The student handbook button
+
+A gold **Student Handbook** button sits just above the assistant on every student page. It pulses
+briefly on load and every twenty seconds or so, then rests — noticeable without being tiring to
+read around. It opens in a new tab and hides itself while the chat panel is open.
+
+Set it in the admin panel: **Student handbook** card at the top of `/admin`. Paste a link and
+optionally change the button text (e.g. "Lab Manual", "Course Handbook"). Clear the link to hide
+the button again. No redeploy needed — students see the change immediately.
+
+If you link a Google Drive PDF, set its sharing to **Anyone with the link**, otherwise students
+hit a permission wall.
+
+The link is stored per subject, so each subject you add later can point at its own handbook.
 
 ---
 

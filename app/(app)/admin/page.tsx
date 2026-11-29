@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/guards";
 import { getSubjects, getSubject, getUnits, listStudents, statsOverview } from "@/lib/db";
 import VideoEditor from "@/components/VideoEditor";
+import HandbookEditor from "@/components/HandbookEditor";
 import Reveal from "@/components/Reveal";
 import { addVideoAction, deleteStudentAction } from "@/app/actions/admin";
 
@@ -84,6 +85,9 @@ export default async function AdminPage({
           </div>
         </>
       )}
+
+      <div style={{ height: 30 }} />
+      <HandbookEditor subject={subject} />
 
       <div style={{ height: 34 }} />
       <h2 className="section-title">Unit videos</h2>

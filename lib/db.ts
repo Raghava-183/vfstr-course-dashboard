@@ -4,7 +4,7 @@ import type { Subject, Unit, Video, Topic } from "./types";
 
 export async function getSubjects(): Promise<Subject[]> {
   const { rows } = await sql`
-    SELECT id, slug, name, code, tagline, accent, methodology
+    SELECT id, slug, name, code, tagline, accent, methodology, handbook_url, handbook_label
     FROM subjects WHERE is_published = TRUE
     ORDER BY sort_order, name`;
   return rows.map(mapSubject);
@@ -12,7 +12,7 @@ export async function getSubjects(): Promise<Subject[]> {
 
 export async function getSubject(slug: string): Promise<Subject | null> {
   const { rows } = await sql`
-    SELECT id, slug, name, code, tagline, accent, methodology
+    SELECT id, slug, name, code, tagline, accent, methodology, handbook_url, handbook_label
     FROM subjects WHERE slug = ${slug} LIMIT 1`;
   return rows.length ? mapSubject(rows[0]) : null;
 }
@@ -26,7 +26,15 @@ function mapSubject(r: any): Subject {
     tagline: r.tagline,
     accent: r.accent,
     methodology: Array.isArray(r.methodology) ? r.methodology : [],
+    handbookUrl: r.handbook_url ?? null,
+    handbookLabel: r.handbook_label || "Student Handbook",
   };
+}
+
+export async function saveHandbook(subjectId: number, url: string | null, label: string) {
+  await sql`UPDATE subjects
+            SET handbook_url = ${url}, handbook_label = ${label || "Student Handbook"}
+            WHERE id = ${subjectId}`;
 }
 
 /** All units of a subject, each with its videos and each video's topic list. */
