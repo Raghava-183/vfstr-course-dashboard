@@ -76,10 +76,13 @@ export default function UnitVideos({
             <div className="ring">
               <PlayIcon />
             </div>
-            <h3>This link cannot be played inside the page</h3>
-            <p>It is not a recognised YouTube, Google Drive, Vimeo or direct video link.</p>
+            <h3>This video opens in a new tab</h3>
+            <p>
+              {embed.hint ??
+                "This is not a recognised YouTube, Google Drive, Vimeo or direct video link."}
+            </p>
             <a className="btn btn-gold btn-sm" href={embed.src} target="_blank" rel="noopener noreferrer">
-              Open the link in a new tab
+              Open the video in a new tab
             </a>
           </div>
         )}

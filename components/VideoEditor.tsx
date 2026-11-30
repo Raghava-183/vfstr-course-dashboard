@@ -38,14 +38,14 @@ export default function VideoEditor({ video, unitNumber }: { video: Video; unitN
           name="url"
           value={url}
           onChange={(e) => setUrl(e.target.value)}
-          placeholder="https://www.youtube.com/watch?v=…  or a Google Drive / Vimeo link"
+          placeholder="https://www.youtube.com/watch?v=…  or a Drive / Vimeo / SharePoint embed code"
         />
         <span className="hint">
           {url
             ? embed?.kind === "unknown"
-              ? "This link will open in a new tab — it cannot play inside the page."
+              ? embed.hint ?? "This link will open in a new tab — it cannot play inside the page."
               : `Recognised as ${embed?.provider}. It will play inside the page.`
-            : "YouTube, Google Drive, Vimeo or a direct .mp4 link."}
+            : "YouTube, Google Drive, Vimeo, a SharePoint/Stream embed code, or a direct .mp4 link."}
         </span>
       </div>
 

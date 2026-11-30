@@ -114,13 +114,32 @@ tabs above the player.
 
 ### Accepted link formats
 
-| Source | Example |
+| Source | What to paste |
 | --- | --- |
 | YouTube | `https://www.youtube.com/watch?v=XXXX` · `https://youtu.be/XXXX` |
 | YouTube playlist | `https://www.youtube.com/playlist?list=XXXX` |
 | Google Drive | `https://drive.google.com/file/d/XXXX/view` (set sharing to *Anyone with the link*) |
 | Vimeo | `https://vimeo.com/XXXXXXXX` |
+| SharePoint / Stream / Teams recording | the **embed code**, not the share link — see below |
 | Direct file | any `.mp4`, `.webm`, `.mov` URL |
+
+You can paste a whole `<iframe …>` embed block for any provider; the link is pulled out of it
+automatically.
+
+### SharePoint, Stream and Teams recordings
+
+A normal SharePoint share link (`…/:v:/g/personal/…`) **will not play inside the page** — Microsoft
+blocks those from being framed. Students get an "opens in a new tab" panel instead.
+
+To make it play inline, get the embed code: open the video in SharePoint or Stream →
+**Share → Embed** (or **⋯ → Embed**) → copy the `<iframe …>` block → paste the whole thing into the
+Video link field.
+
+Be aware of access: a recording in someone's personal OneDrive
+(`tenant-my.sharepoint.com/personal/…`) is visible only to people signed in to that Microsoft
+tenant with permission on the file. Students will hit a sign-in wall unless they are signed in to
+their university Microsoft account in the same browser, and the file is shared with them. If your
+class is not uniformly signed in, an unlisted YouTube video avoids the problem entirely.
 
 ---
 
