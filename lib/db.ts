@@ -1,6 +1,6 @@
 import "server-only";
 import { sql } from "./sql";
-import type { Subject, Unit, Video, Topic } from "./types";
+import type { Subject, Unit, Video, Topic, ToolDoc } from "./types";
 
 export async function getSubjects(): Promise<Subject[]> {
   const { rows } = await sql`
@@ -72,6 +72,25 @@ export async function getUnits(subjectId: number, userId?: number): Promise<Unit
     watchedIds = new Set(rows.map((r) => r.video_id));
   }
 
+  const { rows: docRows } = await sql.query(
+    `SELECT id, unit_id, tool, title, image_url, caption, sort_order
+     FROM tool_docs WHERE unit_id = ANY($1::int[]) ORDER BY sort_order, id`,
+    [unitIds]
+  );
+  const docsByUnit = new Map<number, ToolDoc[]>();
+  for (const d of docRows) {
+    const list = docsByUnit.get(d.unit_id) ?? [];
+    list.push({
+      id: d.id,
+      tool: d.tool,
+      title: d.title,
+      imageUrl: d.image_url,
+      caption: d.caption,
+      sortOrder: d.sort_order,
+    });
+    docsByUnit.set(d.unit_id, list);
+  }
+
   const topicsByVideo = new Map<number, Topic[]>();
   for (const t of topicRows) {
     const list = topicsByVideo.get(t.video_id) ?? [];
@@ -106,6 +125,7 @@ export async function getUnits(subjectId: number, userId?: number): Promise<Unit
     application: u.application,
     content: u.content ?? {},
     videos: videosByUnit.get(u.id) ?? [],
+    toolDocs: docsByUnit.get(u.id) ?? [],
   }));
 }
 
@@ -141,6 +161,17 @@ export async function replaceTopics(videoId: number, topics: { label: string; to
     if (!t.label.trim()) continue;
     await sql`INSERT INTO topics (video_id, label, tool, sort_order)
               VALUES (${videoId}, ${t.label.trim()}, ${t.tool.trim()}, ${i++})`;
+  }
+}
+
+/** Saves every tool infographic of one unit in a single pass. */
+export async function saveToolDocs(
+  rows: { id: number; title: string; imageUrl: string | null; caption: string }[]
+) {
+  for (const r of rows) {
+    await sql`UPDATE tool_docs
+              SET title = ${r.title}, image_url = ${r.imageUrl}, caption = ${r.caption}
+              WHERE id = ${r.id}`;
   }
 }
 

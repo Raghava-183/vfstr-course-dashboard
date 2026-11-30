@@ -22,6 +22,7 @@ Built with Next.js 16 (App Router), React 19 and Postgres. Designed to deploy on
 | `/admin` | Paste video links, edit topics, add or delete videos per unit, view registered students |
 | Ask Vidya | Floating assistant on every signed-in page — answers from this syllabus only, with voice input and read-aloud |
 | Student Handbook | Highlighted button above the assistant, linking to a handbook you set in the admin panel |
+| Tool infographics | A titled visual one-pager per tool on each unit page, click to enlarge |
 
 The whole Agentic Tools syllabus from the faculty guide is pre-seeded: 5 units, 10 primary tools,
 17 additional tools, every activity, every sample prompt, both comparison tables per unit and all
@@ -183,6 +184,8 @@ app/
   actions/                          server actions (auth, admin, progress)
   globals.css                       design tokens, chevron header, 3D motion
 components/
+  ToolInfographics.tsx              student cards + full-screen viewer
+  ToolDocsEditor.tsx                admin rows for each tool's infographic
   ChatWidget.tsx                    floating dock: handbook button + assistant
   HandbookEditor.tsx                admin field for the handbook link
   ChevronHeader.tsx                 the department header, drawn in CSS + SVG
@@ -190,6 +193,7 @@ components/
   VideoEditor.tsx                   admin link + topic editor
   TiltCard.tsx, Reveal.tsx          3D tilt and scroll-reveal
 lib/
+  image.ts                          rewrites Drive links into loadable image URLs
   sql.ts                            pooled Postgres connection + query helper
   chat-context.ts                   builds the syllabus digest + assistant rules
   db.ts                             every query
@@ -199,6 +203,30 @@ scripts/
   setup-db.mjs                      schema + seed
   seed-data.mjs                     the Agentic Tools syllabus
 ```
+
+---
+
+## Tool infographics
+
+Every tool in a unit gets an infographic slot — 8 for Unit 1, 4 for Unit 2, and so on, created
+automatically from the syllabus. Students see a card per tool with the title you chose, an optional
+one-line caption, and the infographic underneath. Clicking it opens full screen; Escape closes it.
+
+Add them in the admin panel: inside each unit, open **Tool infographics for Unit n** and fill in
+the row for each tool:
+
+| Field | What it does |
+| --- | --- |
+| Title | The heading students read, e.g. "Prism". Defaults to the tool name. |
+| Link | Image or PDF URL. Images render on the page; PDFs show an open button. |
+| Caption | Optional one-liner under the title. |
+
+Leave a link empty and that tool is skipped. If no tool in a unit has a link, the whole section
+stays hidden, so the page never shows an empty shell.
+
+Google Drive links are converted automatically to Drive's direct image endpoint, so you can paste
+an ordinary `drive.google.com/file/d/…/view` link — just set sharing to **Anyone with the link**,
+or students see a broken image.
 
 ---
 

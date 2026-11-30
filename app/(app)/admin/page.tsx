@@ -3,6 +3,7 @@ import { requireAdmin } from "@/lib/guards";
 import { getSubjects, getSubject, getUnits, listStudents, statsOverview } from "@/lib/db";
 import VideoEditor from "@/components/VideoEditor";
 import HandbookEditor from "@/components/HandbookEditor";
+import ToolDocsEditor from "@/components/ToolDocsEditor";
 import Reveal from "@/components/Reveal";
 import { addVideoAction, deleteStudentAction } from "@/app/actions/admin";
 
@@ -117,6 +118,8 @@ export default async function AdminPage({
                   <VideoEditor key={v.id} video={v} unitNumber={u.number} />
                 ))}
               </div>
+
+              <ToolDocsEditor docs={u.toolDocs} unitNumber={u.number} />
 
               <form action={addVideoAction} style={{ marginTop: 14 }}>
                 <input type="hidden" name="unitId" value={u.id} />

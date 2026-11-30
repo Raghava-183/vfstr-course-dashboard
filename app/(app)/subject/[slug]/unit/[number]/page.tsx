@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/guards";
 import { getSubject, getUnits } from "@/lib/db";
 import UnitVideos from "@/components/UnitVideos";
+import ToolInfographics from "@/components/ToolInfographics";
 import Reveal from "@/components/Reveal";
 import CopyButton from "@/components/CopyButton";
 import type { Activity } from "@/lib/types";
@@ -68,6 +69,16 @@ export default async function UnitPage({
         path={path}
         canTrack={user.role === "student"}
       />
+
+      {/* ---- tool infographics ---- */}
+      {unit.toolDocs.some((d) => d.imageUrl) && (
+        <>
+          <div style={{ height: 40 }} />
+          <h2 className="section-title">Tool infographics</h2>
+          <p className="section-sub">A one-page visual reference for each tool in this unit.</p>
+          <ToolInfographics docs={unit.toolDocs} />
+        </>
+      )}
 
       {/* ---- classroom activities ---- */}
       {activities.length > 0 && (

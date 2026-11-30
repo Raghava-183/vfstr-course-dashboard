@@ -89,6 +89,17 @@ async function schema() {
     sort_order INT NOT NULL DEFAULT 1
   )`;
 
+  await sql`CREATE TABLE IF NOT EXISTS tool_docs (
+    id SERIAL PRIMARY KEY,
+    unit_id INT NOT NULL REFERENCES units(id) ON DELETE CASCADE,
+    tool TEXT NOT NULL,
+    title TEXT NOT NULL DEFAULT '',
+    image_url TEXT,
+    caption TEXT NOT NULL DEFAULT '',
+    sort_order INT NOT NULL DEFAULT 1,
+    UNIQUE (unit_id, tool)
+  )`;
+
   await sql`CREATE TABLE IF NOT EXISTS watched (
     user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     video_id INT NOT NULL REFERENCES videos(id) ON DELETE CASCADE,
@@ -103,6 +114,7 @@ async function schema() {
   await sql`CREATE INDEX IF NOT EXISTS idx_units_subject ON units(subject_id)`;
   await sql`CREATE INDEX IF NOT EXISTS idx_videos_unit ON videos(unit_id)`;
   await sql`CREATE INDEX IF NOT EXISTS idx_topics_video ON topics(video_id)`;
+  await sql`CREATE INDEX IF NOT EXISTS idx_tooldocs_unit ON tool_docs(unit_id)`;
   console.log("  tables ready");
 }
 
@@ -170,7 +182,16 @@ async function seedSyllabus() {
                   VALUES (${videoId}, ${t.label}, ${t.tool}, ${i++})`;
       }
     }
-    console.log(`  unit ${u.number} seeded (${u.topics.length} default topics)`);
+    // One infographic slot per tool, so the admin only pastes links.
+    let order = 1;
+    for (const tool of [...u.primaryTools, ...u.additionalTools]) {
+      await sql`INSERT INTO tool_docs (unit_id, tool, title, sort_order)
+                VALUES (${unitId}, ${tool}, ${tool}, ${order++})
+                ON CONFLICT (unit_id, tool) DO NOTHING`;
+    }
+
+    const toolCount = u.primaryTools.length + u.additionalTools.length;
+    console.log(`  unit ${u.number} seeded (${u.topics.length} topics, ${toolCount} tool slots)`);
   }
 }
 

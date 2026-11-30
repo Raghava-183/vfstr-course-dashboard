@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getSession } from "@/lib/auth";
-import { saveVideo, addVideo, deleteVideo, replaceTopics, deleteStudent, saveHandbook } from "@/lib/db";
+import { saveVideo, addVideo, deleteVideo, replaceTopics, deleteStudent, saveHandbook, saveToolDocs } from "@/lib/db";
 
 export type SaveState = { ok?: boolean; error?: string; savedAt?: number };
 
@@ -102,5 +102,41 @@ export async function saveHandbookAction(_prev: SaveState, formData: FormData): 
   revalidatePath("/admin");
   revalidatePath("/subject", "layout");
   revalidatePath("/dashboard");
+  return { ok: true, savedAt: Date.now() };
+}
+
+/** Saves the infographic title and image link for every tool in one unit. */
+export async function saveToolDocsAction(_prev: SaveState, formData: FormData): Promise<SaveState> {
+  try {
+    await assertAdmin();
+  } catch {
+    return { error: "Your session expired. Sign in again." };
+  }
+
+  const ids = formData.getAll("docId").map((v) => Number(v));
+  const titles = formData.getAll("docTitle").map(String);
+  const urls = formData.getAll("docUrl").map(String);
+  const captions = formData.getAll("docCaption").map(String);
+
+  const rows = ids
+    .map((id, i) => ({
+      id,
+      title: (titles[i] ?? "").trim(),
+      imageUrl: (urls[i] ?? "").trim() || null,
+      caption: (captions[i] ?? "").trim(),
+    }))
+    .filter((r) => Number.isFinite(r.id));
+
+  const bad = rows.find((r) => r.imageUrl && !/^https?:\/\//i.test(r.imageUrl));
+  if (bad) return { error: `The link for "${bad.title}" must start with http:// or https://` };
+
+  try {
+    await saveToolDocs(rows);
+  } catch {
+    return { error: "Could not save. Check the database connection." };
+  }
+
+  revalidatePath("/admin");
+  revalidatePath("/subject", "layout");
   return { ok: true, savedAt: Date.now() };
 }

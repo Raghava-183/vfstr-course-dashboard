@@ -25,6 +25,15 @@ export type Video = {
   watched?: boolean;
 };
 
+export type ToolDoc = {
+  id: number;
+  tool: string;
+  title: string;
+  imageUrl: string | null;
+  caption: string;
+  sortOrder: number;
+};
+
 export type Activity = {
   title: string;
   tools: string;
@@ -50,6 +59,7 @@ export type Unit = {
   application: string;
   content: UnitContent;
   videos: Video[];
+  toolDocs: ToolDoc[];
 };
 
 export type MethodologyStep = { step: number; title: string; body: string };
