@@ -5,13 +5,6 @@ import { usePathname } from "next/navigation";
 
 type Msg = { role: "user" | "model"; text: string };
 
-type SubjectLink = {
-  slug: string;
-  name: string;
-  handbookUrl: string | null;
-  handbookLabel: string;
-};
-
 const SUGGESTIONS = [
   "What tools are covered in Unit 3?",
   "Explain the five-step teaching methodology",
@@ -19,9 +12,14 @@ const SUGGESTIONS = [
   "Difference between Zapier and n8n?",
 ];
 
-export default function ChatWidget({ subjects = [] }: { subjects?: SubjectLink[] }) {
+export default function ChatWidget({
+  open,
+  setOpen,
+}: {
+  open: boolean;
+  setOpen: (v: boolean) => void;
+}) {
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -105,11 +103,6 @@ export default function ChatWidget({ subjects = [] }: { subjects?: SubjectLink[]
     if (typeof window !== "undefined" && window.speechSynthesis) window.speechSynthesis.cancel();
   }
 
-  /* Handbook shown above the assistant button, for the subject being viewed. */
-  const current = subjects.find((s) => pathname?.startsWith(`/subject/${s.slug}`));
-  const handbook =
-    (current?.handbookUrl ? current : undefined) ?? subjects.find((s) => s.handbookUrl);
-
   function unitHint() {
     const m = pathname?.match(/\/unit\/(\d+)/);
     return m ? `Unit ${m[1]}` : "";
@@ -172,28 +165,14 @@ export default function ChatWidget({ subjects = [] }: { subjects?: SubjectLink[]
 
   return (
     <>
-      <div className="dock">
-        {handbook?.handbookUrl && !open && (
-          <a
-            className="handbook-btn"
-            href={handbook.handbookUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <BookIcon />
-            <span>{handbook.handbookLabel}</span>
-          </a>
-        )}
-
-        <button
+      <button
         className={`chat-fab ${open ? "is-open" : ""}`}
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => setOpen(!open)}
         aria-label={open ? "Close Vidya" : "Open Vidya"}
       >
-          {open ? <CloseIcon /> : <SparkIcon />}
-          {!open && <span className="chat-fab-label">Ask Vidya</span>}
-        </button>
-      </div>
+        {open ? <CloseIcon /> : <SparkIcon />}
+        {!open && <span className="chat-fab-label">Ask Vidya</span>}
+      </button>
 
       <div className={`chat-panel ${open ? "is-open" : ""}`} role="dialog" aria-label="Vidya, the course assistant">
         <header className="chat-head">
@@ -299,16 +278,6 @@ function Dots() {
       <i />
       <i />
     </span>
-  );
-}
-
-function BookIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
-      <path d="M4 5.5A2.5 2.5 0 016.5 3H19v15H6.5A2.5 2.5 0 004 20.5v-15z" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" />
-      <path d="M19 18v3H6.5A2.5 2.5 0 014 18.5" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" />
-      <path d="M8 7.5h7M8 11h7" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-    </svg>
   );
 }
 

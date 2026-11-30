@@ -164,6 +164,51 @@ export async function replaceTopics(videoId: number, topics: { label: string; to
   }
 }
 
+export type PrismUnit = {
+  subjectSlug: string;
+  subjectName: string;
+  unitNumber: number;
+  unitTitle: string;
+  items: { id: number; tool: string; title: string; imageUrl: string; caption: string }[];
+};
+
+/** Every tool infographic that actually has a link, grouped by unit, for the Prism panel. */
+export async function getPrismDocs(): Promise<PrismUnit[]> {
+  const { rows } = await sql`
+    SELECT s.slug AS subject_slug, s.name AS subject_name,
+           u.number AS unit_number, u.title AS unit_title,
+           t.id, t.tool, t.title, t.image_url, t.caption
+    FROM tool_docs t
+    JOIN units u ON u.id = t.unit_id
+    JOIN subjects s ON s.id = u.subject_id
+    WHERE t.image_url IS NOT NULL AND t.image_url <> ''
+    ORDER BY s.sort_order, u.number, t.sort_order, t.id`;
+
+  const groups = new Map<string, PrismUnit>();
+  for (const r of rows) {
+    const key = `${r.subject_slug}#${r.unit_number}`;
+    let g = groups.get(key);
+    if (!g) {
+      g = {
+        subjectSlug: r.subject_slug,
+        subjectName: r.subject_name,
+        unitNumber: r.unit_number,
+        unitTitle: r.unit_title,
+        items: [],
+      };
+      groups.set(key, g);
+    }
+    g.items.push({
+      id: r.id,
+      tool: r.tool,
+      title: r.title || r.tool,
+      imageUrl: r.image_url,
+      caption: r.caption ?? "",
+    });
+  }
+  return [...groups.values()];
+}
+
 /** Saves every tool infographic of one unit in a single pass. */
 export async function saveToolDocs(
   rows: { id: number; title: string; imageUrl: string | null; caption: string }[]

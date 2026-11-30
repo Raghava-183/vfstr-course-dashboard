@@ -1,7 +1,8 @@
 import Navbar from "@/components/Navbar";
-import ChatWidget from "@/components/ChatWidget";
+import FloatingDock from "@/components/FloatingDock";
 import { requireUser } from "@/lib/guards";
-import { getSubjects } from "@/lib/db";
+import { getSubjects, getPrismDocs } from "@/lib/db";
+import type { PrismUnit } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
@@ -18,11 +19,18 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   } catch {
     subjects = [];
   }
+
+  let prism: PrismUnit[] = [];
+  try {
+    prism = await getPrismDocs();
+  } catch {
+    prism = [];
+  }
   return (
     <>
       <Navbar user={user} subjects={subjects} />
       {children}
-      <ChatWidget subjects={subjects} />
+      <FloatingDock subjects={subjects} prism={prism} />
     </>
   );
 }

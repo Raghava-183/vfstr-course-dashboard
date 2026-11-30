@@ -22,7 +22,7 @@ Built with Next.js 16 (App Router), React 19 and Postgres. Designed to deploy on
 | `/admin` | Paste video links, edit topics, add or delete videos per unit, view registered students |
 | Ask Vidya | Floating assistant on every signed-in page — answers from this syllabus only, with voice input and read-aloud |
 | Student Handbook | Highlighted button above the assistant, linking to a handbook you set in the admin panel |
-| Tool infographics | A titled visual one-pager per tool on each unit page, click to enlarge |
+| Prism | Floating button opening a panel of tool infographics, with unit tabs and click-to-enlarge |
 
 The whole Agentic Tools syllabus from the faculty guide is pre-seeded: 5 units, 10 primary tools,
 17 additional tools, every activity, every sample prompt, both comparison tables per unit and all
@@ -184,9 +184,10 @@ app/
   actions/                          server actions (auth, admin, progress)
   globals.css                       design tokens, chevron header, 3D motion
 components/
-  ToolInfographics.tsx              student cards + full-screen viewer
+  FloatingDock.tsx                  the Prism / Handbook / Ask Vidya stack
+  PrismPanel.tsx                    infographic panel, unit tabs, full-screen viewer
   ToolDocsEditor.tsx                admin rows for each tool's infographic
-  ChatWidget.tsx                    floating dock: handbook button + assistant
+  ChatWidget.tsx                    the assistant button and chat panel
   HandbookEditor.tsx                admin field for the handbook link
   ChevronHeader.tsx                 the department header, drawn in CSS + SVG
   UnitVideos.tsx                    player, video tabs, topic list
@@ -206,11 +207,17 @@ scripts/
 
 ---
 
-## Tool infographics
+## Prism — tool infographics
+
+**Prism** is the top button in the floating stack, above Student Handbook and Ask Vidya. Students
+click it and a panel opens with a card per tool: the title you chose, an optional one-line caption,
+and the infographic underneath. Clicking an infographic opens it full screen. Escape closes the
+image first, then the panel.
+
+The panel has a tab per unit with a count, and opens on whichever unit the student is reading.
 
 Every tool in a unit gets an infographic slot — 8 for Unit 1, 4 for Unit 2, and so on, created
-automatically from the syllabus. Students see a card per tool with the title you chose, an optional
-one-line caption, and the infographic underneath. Clicking it opens full screen; Escape closes it.
+automatically from the syllabus.
 
 Add them in the admin panel: inside each unit, open **Tool infographics for Unit n** and fill in
 the row for each tool:
@@ -221,8 +228,8 @@ the row for each tool:
 | Link | Image or PDF URL. Images render on the page; PDFs show an open button. |
 | Caption | Optional one-liner under the title. |
 
-Leave a link empty and that tool is skipped. If no tool in a unit has a link, the whole section
-stays hidden, so the page never shows an empty shell.
+Leave a link empty and that tool is skipped. Until at least one infographic has a link, the Prism
+button does not appear at all, so students never meet an empty panel.
 
 Google Drive links are converted automatically to Drive's direct image endpoint, so you can paste
 an ordinary `drive.google.com/file/d/…/view` link — just set sharing to **Anyone with the link**,
